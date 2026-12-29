@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>انظم السيرفر</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: #090c12;
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #particles {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .bg-shapes {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: 0.55;
+            animation: float 10s infinite ease-in-out alternate;
+        }
+
+        .shape-1 {
+            width: 360px;
+            height: 360px;
+            background: #5865F2;
+            top: -110px;
+            right: -110px;
+        }
+
+        .shape-2 {
+            width: 320px;
+            height: 320px;
+            background: #9b59b6;
+            bottom: -90px;
+            left: -90px;
+            animation-delay: -5s;
+        }
+
+        .shape-3 {
+            width: 240px;
+            height: 240px;
+            background: #00d2ff;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0.22;
+            animation: pulse 8s infinite ease-in-out;
+        }
+
+        .floating-box {
+            position: absolute;
+            border: 2px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            animation: spinFloat 16s infinite linear;
+        }
+
+        .box-1 { width: 64px; height: 64px; top: 14%; left: 14%; }
+        .box-2 { width: 42px; height: 42px; bottom: 18%; right: 18%; animation-duration: 12s; animation-direction: reverse; }
+        .box-3 { width: 84px; height: 84px; top: 72%; left: 10%; border-radius: 50%; animation-duration: 20s; }
+
+        .card {
+            position: relative;
+            z-index: 2;
+            background: rgba(22, 26, 36, 0.72);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 28px;
+            padding: 44px 36px;
+            text-align: center;
+            max-width: 460px;
+            width: 92%;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+            overflow: hidden;
+            transition: transform 0.25s ease;
+        }
+
+        .card::after {
+            content: '';
+            position: absolute;
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(88, 101, 242, 0.28), transparent 70%);
+            top: var(--y, 50%);
+            left: var(--x, 50%);
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .card:hover::after {
+            opacity: 1;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(35, 165, 90, 0.16);
+            border: 1px solid rgba(35, 165, 90, 0.45);
+            color: #6ee7a8;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #23a55a;
+            box-shadow: 0 0 10px #23a55a;
+            animation: blink 1.6s infinite;
+        }
+
+        .discord-icon {
+            width: 82px;
+            height: 82px;
+            background: linear-gradient(135deg, #5865F2, #4752C4);
+            border-radius: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 22px;
+            box-shadow: 0 12px 28px rgba(88, 101, 242, 0.45);
+            animation: bounceIcon 3s infinite ease-in-out;
+        }
+
+        .discord-icon svg {
+            width: 46px;
+            height: 46px;
+            fill: #ffffff;
+        }
+
+        h1 {
+            font-size: 2.3rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #ffffff, #b5c2ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p {
+            color: #b5bac1;
+            font-size: 1.02rem;
+            margin-bottom: 26px;
+            line-height: 1.65;
+        }
+
+        .audio-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 18px;
+            padding: 12px 14px;
+            margin-bottom: 22px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .audio-btn {
+            width: 42px;
+            height: 42px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #5865F2, #7c3aed);
+            color: #fff;
+            font-size: 1.05rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: transform 0.2s ease;
+        }
+
+        .audio-btn:hover {
+            transform: scale(1.06);
+        }
+
+        .audio-info {
+            flex: 1;
+            text-align: right;
+            min-width: 0;
+        }
+
+        .audio-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .audio-status {
+            font-size: 0.78rem;
+            color: #a5b4fc;
+        }
+
+        .equalizer {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 20px;
+        }
+
+        .equalizer span {
+            width: 3px;
+            height: 6px;
+            border-radius: 3px;
+            background: #818cf8;
+            transition: height 0.2s ease;
+        }
+
+        .equalizer.playing span {
+            animation: eq 0.9s infinite ease-in-out;
+        }
+
+        .equalizer.playing span:nth-child(2) { animation-delay: 0.15s; }
+        .equalizer.playing span:nth-child(3) { animation-delay: 0.3s; }
+        .equalizer.playing span:nth-child(4) { animation-delay: 0.45s; }
+
+        .volume-slider {
+            width: 72px;
+            accent-color: #5865F2;
+            cursor: pointer;
+        }
+
+        .actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .join-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 16px 28px;
+            background: linear-gradient(135deg, #5865F2, #404EED);
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 1.18rem;
+            font-weight: 800;
+            border-radius: 16px;
+            box-shadow: 0 12px 28px rgba(88, 101, 242, 0.42);
+            transition: all 0.25s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .join-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+            transition: left 0.55s ease;
+        }
+
+        .join-btn:hover::before {
+            left: 100%;
+        }
+
+        .join-btn:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 16px 36px rgba(88, 101, 242, 0.62);
+        }
+
+        .copy-btn {
+            width: 100%;
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #e5e7eb;
+            font-size: 0.96rem;
+            font-weight: 700;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: #1f2937;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 10px 20px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            z-index: 10;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(35px, 45px) scale(1.12); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.2; }
+            50% { transform: translate(-50%, -50%) scale(1.32); opacity: 0.36; }
+        }
+
+        @keyframes spinFloat {
+            0% { transform: rotate(0deg) translateY(0); }
+            50% { transform: rotate(180deg) translateY(-20px); }
+            100% { transform: rotate(360deg) translateY(0); }
+        }
+
+        @keyframes bounceIcon {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
+        }
+
+        @keyframes eq {
+            0%, 100% { height: 5px; }
+            50% { height: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="particles"></canvas>
+
+    <div class="bg-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+        <div class="floating-box box-1"></div>
+        <div class="floating-box box-2"></div>
+        <div class="floating-box box-3"></div>
+    </div>
+
+    <div class="card" id="card">
+        <div class="status-badge">
+            <span class="status-dot"></span>
+            السيرفر متاح للانضمام
+        </div>
+
+        <div class="discord-icon">
+            <svg viewBox="0 0 127.14 96.36">
+                <path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,46,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,46,96.12,53,91.08,65.69,84.69,65.69Z"/>
+            </svg>
+        </div>
+
+        <h1>انظم السيرفر</h1>
+        <p>أهلاً بك! استمتع بالأجواء والموسيقى واضغط بالأسفل للانضمام مباشرة إلى سيرفر الديسكورد.</p>
+
+        <div class="audio-box">
+            <button class="audio-btn" id="audioBtn" title="تشغيل وإيقاف">▶</button>
+            <div class="audio-info">
+                <div class="audio-title">موسيقى السيرفر</div>
+                <div class="audio-status" id="audioStatus">جاري محاولة التشغيل...</div>
+            </div>
+            <div class="equalizer" id="equalizer">
+                <span></span><span></span><span></span><span></span>
+            </div>
+            <input type="range" class="volume-slider" id="volumeSlider" min="0" max="1" step="0.05" value="0.6" title="مستوى الصوت">
+        </div>
+
+        <audio id="bgMusic" src="https://frameflow-reel-links.lovable.app/api/public/media/sets/90463438-af5f-4d26-904d-5cb4085de014/audio.mp3" loop autoplay preload="auto"></audio>
+
+        <div class="actions">
+            <a href="https://discord.gg/pYeWvEKcB" target="_blank" rel="noopener noreferrer" class="join-btn">
+                الدخول للسيرفر
+            </a>
+            <button class="copy-btn" id="copyBtn" type="button">نسخ رابط الدعوة</button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">تم نسخ رابط السيرفر بنجاح!</div>
+
+    <script>
+        const audio = document.getElementById('bgMusic');
+        const audioBtn = document.getElementById('audioBtn');
+        const audioStatus = document.getElementById('audioStatus');
+        const equalizer = document.getElementById('equalizer');
+        const volumeSlider = document.getElementById('volumeSlider');
+        audio.volume = volumeSlider.value;
+
+        function updateAudioUI(playing) {
+            audioBtn.textContent = playing ? '❚❚' : '▶';
+            audioStatus.textContent = playing ? 'يعمل الآن' : 'اضغط للتشغيل أو انقر بالصفحة';
+            equalizer.classList.toggle('playing', playing);
+        }
+
+        async function tryPlayAudio() {
+            try {
+                await audio.play();
+                updateAudioUI(true);
+            } catch (e) {
+                updateAudioUI(false);
+            }
+        }
+
+        window.addEventListener('load', tryPlayAudio);
+
+        function unlockAudioOnce() {
+            if (audio.paused) {
+                tryPlayAudio();
+            }
+            document.removeEventListener('pointerdown', unlockAudioOnce);
+            document.removeEventListener('keydown', unlockAudioOnce);
+        }
+        document.addEventListener('pointerdown', unlockAudioOnce);
+        document.addEventListener('keydown', unlockAudioOnce);
+
+        audioBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (audio.paused) {
+                tryPlayAudio();
+            } else {
+                audio.pause();
+                updateAudioUI(false);
+            }
+        });
+
+        volumeSlider.addEventListener('input', () => {
+            audio.volume = volumeSlider.value;
+        });
+
+        const copyBtn = document.getElementById('copyBtn');
+        const toast = document.getElementById('toast');
+        copyBtn.addEventListener('click', async () => {
+            const inviteUrl = 'https://discord.gg/pYeWvEKcB';
+            try {
+                await navigator.clipboard.writeText(inviteUrl);
+            } catch {
+                const temp = document.createElement('input');
+                temp.value = inviteUrl;
+                document.body.appendChild(temp);
+                temp.select();
+                document.execCommand('copy');
+                temp.remove();
+            }
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2200);
+        });
+
+        const card = document.getElementById('card');
+        card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--x', `${e.clientX - rect.left}px`);
+            card.style.setProperty('--y', `${e.clientY - rect.top}px`);
+        });
+
+        const canvas = document.getElementById('particles');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        const mouse = { x: null, y: null };
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        });
+
+        const count = Math.min(70, Math.floor((window.innerWidth * window.innerHeight) / 18000));
+        for (let i = 0; i < count; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 2.2 + 0.8,
+                vx: (Math.random() - 0.5) * 0.6,
+                vy: (Math.random() - 0.5) * 0.6
+            });
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (const p of particles) {
+                p.x += p.vx;
+                p.y += p.vy;
+
+                if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+                if (mouse.x !== null) {
+                    const dx = mouse.x - p.x;
+                    const dy = mouse.y - p.y;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist < 110) {
+                        p.x -= dx * 0.015;
+                        p.y -= dy * 0.015;
+                    }
+                }
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(180, 195, 255, 0.55)';
+                ctx.fill();
+            }
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+    </script>
+</body>
+</html>
